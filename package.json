@@ -1,0 +1,25 @@
+{
+  "name": "opencode-status-light-plugin",
+  "version": "0.1.0",
+  "description": "OpenCode plugin that drives an Arduino WS2812B status light over USB serial",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": "./src/index.js",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@opencode/plugin": "latest",
+    "serialport": "^13.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
