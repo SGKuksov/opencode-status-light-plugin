@@ -1,4 +1,16 @@
-# OpenCode Status Light plugin
+# OpenCode Status Light
+
+<p align="center">
+  <img src="assets/logo-horizontal.svg" alt="Status Light" width="310">
+</p>
+
+<p align="center">
+  Компактный Wi-Fi-индикатор, который показывает состояние работы AI-агента.
+</p>
+
+---
+
+## Плагин OpenCode
 
 Плагин связывает OpenCode V2 с Arduino OpenCode Status Light через USB Serial. Он отслеживает все сессии, доступные через поток событий OpenCode, и отправляет прошивке `WORKING`, `WAITING`, `ERROR`, `DONE` и `IDLE`.
 
