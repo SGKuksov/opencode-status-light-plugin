@@ -3,6 +3,7 @@ import type { CredentialStore } from "./credential-store.js"
 export interface PairingRequest {
   url: string
   path: "/api/pairing/start" | "/api/pairing/complete"
+  method: "POST"
   body: Record<string, string>
   certificateFingerprint: string
 }
@@ -36,6 +37,7 @@ export async function pairDevice(options: PairDeviceOptions): Promise<void> {
   const start = await options.request({
     url: url.origin,
     path: "/api/pairing/start",
+    method: "POST",
     body: { deviceID: options.deviceID },
     certificateFingerprint: options.certificateFingerprint,
   })
@@ -49,6 +51,7 @@ export async function pairDevice(options: PairDeviceOptions): Promise<void> {
   const complete = await options.request({
     url: url.origin,
     path: "/api/pairing/complete",
+    method: "POST",
     body: { deviceID: options.deviceID, pairingID: start.pairingID, pairingCode: options.pairingCode },
     certificateFingerprint: options.certificateFingerprint,
   })

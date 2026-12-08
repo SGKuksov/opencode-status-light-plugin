@@ -15,12 +15,15 @@
     "dist",
     "README.md",
     "LICENSE",
-    "assets"
+    "assets",
+    "docs"
   ],
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
+    "pair": "node ./dist/pair-cli.js",
+    "prepack": "npm run build",
     "prepublishOnly": "npm test && npm run typecheck && npm run build"
   },
   "dependencies": {

@@ -45,6 +45,7 @@
 - Create: `src/discovery.ts`
 - Create: `src/pairing.ts`
 - Create: `src/credential-store.ts`
+- Create: `src/pair-cli.ts`
 - Create: `test/discovery.test.ts`
 - Create: `test/pairing.test.ts`
 - Create: `test/credential-store.test.ts`

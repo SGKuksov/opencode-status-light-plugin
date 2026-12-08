@@ -75,3 +75,36 @@ test("requires the caller to confirm a discovered Device ID before pairing", asy
     /expected Device ID/,
   )
 })
+
+test("rejects a service whose advertised certificate fingerprint does not match TLS", async () => {
+  await assert.rejects(
+    discoverDevice({
+      expectedDeviceID: "device-1",
+      browse: async () => [{
+        url: "https://device.local",
+        certificateFingerprint: "DD".repeat(32),
+      }],
+      verifyIdentity: async () => ({
+        deviceID: "device-1",
+        certificateFingerprint: "EE".repeat(32),
+      }),
+    }),
+    /certificate fingerprint mismatch/,
+  )
+})
+
+test("continues discovery after one stale mDNS service and selects a valid matching device", async () => {
+  const device = await discoverDevice({
+    expectedDeviceID: "device-1",
+    browse: async () => [
+      { url: "https://stale.local", deviceID: "device-1", certificateFingerprint: "00".repeat(32) },
+      { url: "https://online.local", deviceID: "device-1", certificateFingerprint: "11".repeat(32) },
+    ],
+    verifyIdentity: async (url) => {
+      if (url.includes("stale")) throw new Error("connection refused")
+      return { deviceID: "device-1", certificateFingerprint: "11".repeat(32) }
+    },
+  })
+
+  assert.equal(device.url, "https://online.local")
+})

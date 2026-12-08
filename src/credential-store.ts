@@ -1,11 +1,11 @@
-import { Entry } from "@napi-rs/keyring"
+import { AsyncEntry } from "@napi-rs/keyring"
 
 const KEYRING_SERVICE = "opencode-status-light"
 
 interface KeyringEntry {
-  getPassword(): string | null
-  setPassword(password: string): void
-  deletePassword(): void
+  getPassword(): string | null | Promise<string | null>
+  setPassword(password: string): void | Promise<void>
+  deletePassword(): unknown
 }
 
 export interface CredentialStore {
@@ -23,20 +23,24 @@ function validateDeviceID(deviceID: string): string {
 }
 
 export function createCredentialStore(
-  makeEntry: EntryFactory = (deviceID) => new Entry(KEYRING_SERVICE, deviceID),
+  makeEntry: EntryFactory = (deviceID) => new AsyncEntry(
+    KEYRING_SERVICE,
+    deviceID,
+    { linux: { store: "secret-service" } },
+  ),
 ): CredentialStore {
   return {
     async get(deviceID) {
-      const password = makeEntry(validateDeviceID(deviceID)).getPassword()
+      const password = await makeEntry(validateDeviceID(deviceID)).getPassword()
       return password || undefined
     },
     async set(deviceID, credential) {
       const normalized = validateDeviceID(deviceID)
       if (!credential.trim()) throw new Error("A non-empty credential is required")
-      makeEntry(normalized).setPassword(credential)
+      await makeEntry(normalized).setPassword(credential)
     },
     async delete(deviceID) {
-      makeEntry(validateDeviceID(deviceID)).deletePassword()
+      await makeEntry(validateDeviceID(deviceID)).deletePassword()
     },
   }
 }

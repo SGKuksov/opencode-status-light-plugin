@@ -68,6 +68,7 @@ export async function discoverDevice(options: DiscoveryOptions): Promise<Discove
     ? candidates
     : [{ url: "https://opencode-light.local" }]
   const mismatchedIDs = new Set<string>()
+  let lastVerificationError: unknown
 
   for (const candidate of toCheck) {
     if (candidate.deviceID && options.expectedDeviceID && candidate.deviceID !== options.expectedDeviceID) {
@@ -76,7 +77,22 @@ export async function discoverDevice(options: DiscoveryOptions): Promise<Discove
     }
 
     const url = normalizeHttpsURL(candidate.url)
-    const identity = await options.verifyIdentity(url, candidate.certificateFingerprint)
+    let identity: DeviceIdentity
+    try {
+      identity = await options.verifyIdentity(url, candidate.certificateFingerprint)
+    } catch (error) {
+      if (options.configuredURL) throw error
+      lastVerificationError = error
+      continue
+    }
+    if (
+      candidate.certificateFingerprint
+      && normalizeFingerprint(candidate.certificateFingerprint)
+        !== normalizeFingerprint(identity.certificateFingerprint)
+    ) {
+      lastVerificationError = new Error("Device certificate fingerprint mismatch")
+      continue
+    }
     if (candidate.deviceID && candidate.deviceID !== identity.deviceID) continue
     if (options.expectedDeviceID && identity.deviceID !== options.expectedDeviceID) {
       mismatchedIDs.add(identity.deviceID)
@@ -96,6 +112,7 @@ export async function discoverDevice(options: DiscoveryOptions): Promise<Discove
   if (mismatchedIDs.size > 0) {
     throw new Error(`Device ID mismatch: expected ${options.expectedDeviceID}`)
   }
+  if (lastVerificationError instanceof Error) throw lastVerificationError
   throw new Error("No Status Light device found")
 }
 
