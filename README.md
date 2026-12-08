@@ -8,6 +8,14 @@
   Компактный Wi-Fi-индикатор, который показывает состояние работы AI-агента.
 </p>
 
+<p align="center">
+  <a href="https://github.com/SGKuksov/opencode-status-light-plugin/releases">
+    <img src="https://img.shields.io/github/v/release/SGKuksov/opencode-status-light-plugin" alt="GitHub release">
+  </a>
+  &nbsp;·&nbsp;
+  <strong>Сайт:</strong> ссылка будет добавлена
+</p>
+
 ---
 
 ## Плагин OpenCode
